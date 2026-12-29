@@ -1,3 +1,4 @@
+
 name: Unity EditMode Tests (Local Runner)
 
 on:
@@ -7,7 +8,7 @@ on:
     branches: [main]
 
 env:
-  UNITY_EDITOR_VERSION: "6000.6.7f1" # 로컬 PC에 실제 설치된 에디터 버전으로 맞추세요
+  UNITY_EDITOR_VERSION: "6000.6.7f1"
   UNITY_NON_INTERACTIVE: "1"
   UNITY_NO_CONSENT_PROMPT: "1"
   UNITY_NO_CRASH_REPORT: "1"
@@ -15,7 +16,7 @@ env:
 
 jobs:
   editmode-tests:
-    runs-on: self-hosted # ubuntu-latest 대신 로컬 PC 러너 사용
+    runs-on: self-hosted
     timeout-minutes: 60
 
     steps:
@@ -23,7 +24,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install Unity CLI (Windows)
-        shell: powershell
+        shell: powershell -ExecutionPolicy Bypass -File {0}
         run: |
           if (-not (Get-Command unity -ErrorAction SilentlyContinue)) {
             irm https://unity3d.com | iex
@@ -31,7 +32,7 @@ jobs:
           unity --version
 
       - name: Run EditMode tests
-        shell: powershell
+        shell: powershell -ExecutionPolicy Bypass -File {0}
         run: |
           unity test "$env:GITHUB_WORKSPACE" `
             --editor-version "$env:UNITY_EDITOR_VERSION" `
@@ -53,4 +54,3 @@ jobs:
             test-results.junit.xml
             Logs/**
           if-no-files-found: warn
-
